@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Training</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111;
+    color: #f0f0f0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+  .shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .header { padding: 1.5rem 1.25rem 0; }
+  .header-row { display: flex; align-items: center; gap: 0.75rem; }
+  .back-btn {
+    background: none; border: none; color: #888;
+    font-size: 1.2rem; cursor: pointer; padding: 0.25rem;
+  }
+  .week-label { font-size: 0.72rem; color: #666; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .page-title { font-size: 1.7rem; font-weight: 800; color: #f0f0f0; letter-spacing: -0.02em; }
+  .section-title { font-size: 1.1rem; font-weight: 800; color: #f0f0f0; }
+  .section-sub { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .content { padding: 1.25rem; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem; }
+  .day-card {
+    background: #1a1a1a; border: 1px solid #2e2e2e;
+    border-radius: 10px; padding: 1rem 1.1rem;
+    cursor: pointer; display: flex; align-items: center;
+    justify-content: space-between; text-align: left;
+    width: 100%; border-left-width: 3px;
+  }
+  .day-card.done { opacity: 0.6; }
+  .day-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .day-focus { font-size: 1.05rem; font-weight: 700; color: #e8e8e8; }
+  .day-done-text { font-size: 0.72rem; color: #444; margin-top: 0.2rem; }
+  .day-arrow { font-size: 1.3rem; }
+  .history-btn {
+    background: #1e1e1e; border: 1px solid #2e2e2e; border-radius: 8px;
+    color: #888; font-size: 0.85rem; font-weight: 600;
+    padding: 0.65rem 1.4rem; cursor: pointer; width: 100%; letter-spacing: 0.03em;
+  }
+  .tabs { display: flex; gap: 0.4rem; padding: 1rem 1.25rem 0; overflow-x: auto; }
+  .tab-btn {
+    font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.3rem 0.7rem; border-radius: 6px;
+    font-weight: 600; white-space: nowrap; flex-shrink: 0;
+    border: none; cursor: pointer;
+    background: #1e1e1e; color: #555;
+  }
+  .tab-btn.active { color: #fff; }
+  .card {
+    background: #1a1a1a; border: 1px solid #2a2a2a;
+    border-radius: 10px; padding: 1rem 1.1rem;
+  }
+  .exercise-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+  .exercise-name { font-size: 0.95rem; font-weight: 700; color: #e0e0e0; flex: 1; padding-right: 0.5rem; }
+  .exercise-reps { font-size: 0.75rem; color: #666; white-space: nowrap; }
+  .sets-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .set-btn {
+    width: 44px; height: 44px; border-radius: 8px;
+    border: 2px solid #333; background: transparent;
+    color: #555; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .set-btn.checked { color: #fff; }
+  .btn-primary {
+    border: none; border-radius: 8px;
+    padding: 0.75rem 1.4rem; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; color: #fff; width: 100%; letter-spacing: 0.03em;
+    margin-top: 0.5rem;
+  }
+  .warmup-center { text-align: center; padding: 1.5rem; }
+  .warmup-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .warmup-title { font-size: 1.2rem; font-weight: 700; color: #e0e0e0; margin-bottom: 0.5rem; }
+  .warmup-sub { font-size: 0.85rem; color: #666; }
+  .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding: 0.5rem 0; }
+  .timer-label { font-size: 0.85rem; color: #888; letter-spacing: 0.12em; text-transform: uppercase; }
+  .timer-btns { display: flex; gap: 0.75rem; }
+  .timer-btn {
+    border: none; border-radius: 8px; padding: 0.65rem 1.4rem;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #fff;
+  }
+  .stretch-bars { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+  .stretch-bar { flex: 1; height: 4px; border-radius: 2px; background: #2a2a2a; }
+  .section-eyebrow { font-size: 0.75rem; color: #666; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.25rem; }
+  .done-screen {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 1.5rem; padding: 3rem 2rem; flex: 1;
+  }
+  .done-icon { font-size: 3rem; }
+  .done-title { font-size: 1.5rem; font-weight: 800; color: #f0f0f0; text-align: center; }
+  .done-sub { font-size: 0.9rem; color: #666; text-align: center; }
+  .done-btn { border: none; border-radius: 8px; padding: 0.75rem 2rem; font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff; }
+  .history-entry {
+    background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px;
+    padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center;
+  }
+  .history-focus { font-size: 0.95rem; font-weight: 600; color: #d0d0d0; }
+  .history-date { font-size: 0.8rem; color: #555; }
+  .empty-msg { color: #555; font-size: 0.9rem; text-align: center; margin-top: 2rem; }
+  .stretch-name { font-size: 1.1rem; font-weight: 600; color: #e0e0e0; text-align: center; }
+  .stretch-counter { font-size: 0.75rem; color: #666; letter-spacing: 0.12em; text-transform: uppercase; }
+  .side-badge {
+    display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; margin-top: 0.4rem;
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DAYS = [
+  {
+    id: 1, label: "Day 1", focus: "Chest / Triceps", color: "#E8624A",
+    exercises: [
+      { name: "Low-Incline DB Press (30°)", sets: 4, reps: "8–10" },
+      { name: "Cable Chest Fly (mid-to-low)", sets: 3, reps: "12–15" },
+      { name: "Cable Crossover (high-to-low)", sets: 3, reps: "12–15" },
+      { name: "Cable Tricep Pushdown (rope)", sets: 3, reps: "12–15" },
+      { name: "Overhead DB Tricep Extension", sets: 3, reps: "10–12" },
+    ],
+    abs: [
+      { name: "Cable Crunch", sets: 3, reps: "15" },
+      { name: "Pallof Press", sets: 3, reps: "12/side" },
+      { name: "Reverse Crunch", sets: 3, reps: "15" },
+    ]
+  },
+  {
+    id: 2, label: "Day 2", focus: "Back / Biceps", color: "#4A90D9",
+    exercises: [
+      { name: "Lat Pulldown (neutral/close grip)", sets: 4, reps: "10–12" },
+      { name: "Cable Row (neutral grip)", sets: 4, reps: "8–10" },
+      { name: "Face Pull (rope, ext. rotation)", sets: 3, reps: "15–20" },
+      { name: "Straight-Arm Pulldown", sets: 3, reps: "12–15" },
+      { name: "Incline DB Curl", sets: 3, reps: "10–12" },
+      { name: "Hammer Curl", sets: 3, reps: "12–15" },
+    ],
+    abs: [
+      { name: "Ab Wheel Rollout", sets: 3, reps: "10" },
+      { name: "Bicycle Crunch (slow)", sets: 3, reps: "20" },
+      { name: "Dead Bug", sets: 3, reps: "8/side" },
+    ]
+  },
+  {
+    id: 3, label: "Day 3", focus: "Legs", color: "#5BB85B",
+    exercises: [
+      { name: "Trap Bar Deadlift", sets: 4, reps: "5–6" },
+      { name: "Bulgarian Split Squat", sets: 3, reps: "10–12" },
+      { name: "Romanian Deadlift", sets: 3, reps: "10–12" },
+      { name: "Leg Curl (seated or lying)", sets: 3, reps: "12–15" },
+      { name: "Leg Press", sets: 3, reps: "10–12" },
+      { name: "Calf Raise (standing)", sets: 4, reps: "15–20" },
+      { name: "Farmer's Carry", sets: 3, reps: "40–50m" },
+    ],
+    abs: [
+      { name: "Weighted Sit-Up", sets: 3, reps: "15" },
+      { name: "Standing Cable Oblique Crunch", sets: 3, reps: "12/side" },
+      { name: "Leg Raise", sets: 3, reps: "12" },
+    ]
+  },
+  {
+    id: 4, label: "Day 4", focus: "Full Upper", color: "#9B59B6",
+    exercises: [
+      { name: "Landmine Press", sets: 4, reps: "8–10" },
+      { name: "Wide-Grip Cable Row (overhand)", sets: 3, reps: "10–12" },
+      { name: "Pec Deck / Cable Fly", sets: 3, reps: "12–15" },
+      { name: "Face Pull (rope, ext. rotation)", sets: 3, reps: "15–20" },
+      { name: "DB Lateral Raise", sets: 3, reps: "15–20" },
+      { name: "Bicep Curl + Tricep Pushdown (superset)", sets: 3, reps: "12 each" },
+    ],
+    abs: [
+      { name: "Cable Crunch", sets: 3, reps: "15" },
+      { name: "Ab Wheel Rollout", sets: 3, reps: "10" },
+      { name: "Reverse Crunch", sets: 3, reps: "15" },
+    ]
+  }
+];
+
+// Stretch segments — bilateral stretches have L/R sides, cobra is single
+const STRETCH_SEGMENTS = [
+  { name: "90/90 Hip Stretch", side: "Left" },
+  { name: "90/90 Hip Stretch", side: "Right" },
+  { name: "Cobra Stretch", side: null },
+  { name: "Couch Stretch", side: "Left" },
+  { name: "Couch Stretch", side: "Right" },
+  { name: "Single-Leg Hamstring Stretch", side: "Left" },
+  { name: "Single-Leg Hamstring Stretch", side: "Right" },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let state = {
+  view: "home",
+  activeDay: null,
+  section: "warmup",
+  checks: {},
+  stretchIdx: 0,
+  cardioSeconds: 20 * 60,
+  cardioRunning: false,
+  stretchSeconds: 60,
+  stretchRunning: false,
+  progress: loadProgress(),
+  history: loadHistory(),
+};
+
+let cardioInterval = null;
+let stretchInterval = null;
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+function getWeekKey() {
+  const now = new Date();
+  const sun = new Date(now);
+  sun.setDate(now.getDate() - now.getDay());
+  return `wk-${sun.getFullYear()}-${sun.getMonth()}-${sun.getDate()}`;
+}
+
+function loadProgress() {
+  const key = getWeekKey();
+  const saved = localStorage.getItem("last-week-key");
+  if (saved && saved !== key) localStorage.removeItem(saved);
+  localStorage.setItem("last-week-key", key);
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+}
+
+function saveProgress() {
+  localStorage.setItem(getWeekKey(), JSON.stringify(state.progress));
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem("workout-history")) || []; } catch { return []; }
+}
+
+function saveHistory() {
+  localStorage.setItem("workout-history", JSON.stringify(state.history.slice(0, 50)));
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById("app");
+  if (state.view === "home") app.innerHTML = renderHome();
+  else if (state.view === "history") app.innerHTML = renderHistory();
+  else if (state.view === "done") app.innerHTML = renderDone();
+  else app.innerHTML = renderWorkout();
+}
+
+function getSundayLabel() {
+  const now = new Date();
+  const sun = new Date(now);
+  sun.setDate(now.getDate() - now.getDay());
+  return sun.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+function renderHome() {
+  const cards = DAYS.map(day => {
+    const done = state.progress[day.id];
+    return `
+      <button class="day-card ${done ? 'done' : ''}"
+        style="border-left-color:${done ? '#3a3a3a' : day.color};border-color:${done ? '#2a2a2a' : '#2e2e2e'}"
+        onclick="startDay(${day.id})">
+        <div>
+          <div class="day-label" style="color:${done ? '#555' : day.color}">${day.label}</div>
+          <div class="day-focus" style="color:${done ? '#555' : '#e8e8e8'}">${day.focus}</div>
+          ${done ? `<div class="day-done-text">Completed ${done}</div>` : ''}
+        </div>
+        <div class="day-arrow">${done ? '✓' : '→'}</div>
+      </button>`;
+  }).join('');
+
+  return `
+    <div class="header">
+      <div class="week-label">Week of ${getSundayLabel()}</div>
+      <h1 class="page-title">Training</h1>
+    </div>
+    <div class="content">
+      ${cards}
+      <button class="history-btn" onclick="goHistory()">View History</button>
+    </div>`;
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────────────────
+function renderHistory() {
+  const entries = state.history.length
+    ? state.history.map(h => `
+        <div class="history-entry">
+          <div>
+            <div class="section-eyebrow">${h.label || ''}</div>
+            <div class="history-focus">${h.focus}</div>
+          </div>
+          <div class="history-date">${h.date}</div>
+        </div>`).join('')
+    : `<div class="empty-msg">No sessions logged yet.</div>`;
+
+  return `
+    <div class="header">
+      <div class="header-row">
+        <button class="back-btn" onclick="goHome()">←</button>
+        <h1 class="page-title" style="font-size:1.4rem">History</h1>
+      </div>
+    </div>
+    <div class="content">${entries}</div>`;
+}
+
+// ── DONE ──────────────────────────────────────────────────────────────────────
+function renderDone() {
+  const day = state.activeDay;
+  return `
+    <div style="display:flex;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto;background:#111">
+      <div class="done-screen">
+        <div class="done-icon">💪</div>
+        <div class="done-title">Session Complete</div>
+        <div class="done-sub">${day.focus} logged.</div>
+        <button class="done-btn" style="background:${day.color}" onclick="goHome()">Back to Training</button>
+      </div>
+    </div>`;
+}
+
+// ── WORKOUT ───────────────────────────────────────────────────────────────────
+function renderWorkout() {
+  const day = state.activeDay;
+  const s = state.section;
+
+  const tabs = ["warmup","cardio","lifts","abs","stretch"].map(t => `
+    <button class="tab-btn ${s === t ? 'active' : ''}"
+      style="${s === t ? 'background:' + day.color : ''}"
+      onclick="setSection('${t}')">${t}</button>`).join('');
+
+  let body = '';
+  if (s === 'warmup') body = renderWarmup(day);
+  else if (s === 'cardio') body = renderCardio(day);
+  else if (s === 'lifts') body = renderLifts(day);
+  else if (s === 'abs') body = renderAbs(day);
+  else if (s === 'stretch') body = renderStretch(day);
+
+  return `
+    <div class="header">
+      <div class="header-row">
+        <button class="back-btn" onclick="goHome()">←</button>
+        <div>
+          <div class="section-sub" style="color:${day.color}">${day.label}</div>
+          <div class="section-title">${day.focus}</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs">${tabs}</div>
+    <div class="content">${body}</div>`;
+}
+
+// ── WARMUP ────────────────────────────────────────────────────────────────────
+function renderWarmup(day) {
+  return `
+    <div class="card warmup-center">
+      <div class="warmup-icon">🔥</div>
+      <div class="warmup-title">Warm Up</div>
+      <div class="warmup-sub">Get the body ready. You know the drill.</div>
+    </div>
+    <button class="btn-primary" style="background:${day.color}" onclick="setSection('cardio')">Warm-Up Done →</button>`;
+}
+
+// ── CARDIO ────────────────────────────────────────────────────────────────────
+function renderCardio(day) {
+  const m = Math.floor(state.cardioSeconds / 60);
+  const sec = state.cardioSeconds % 60;
+  const pct = ((20 * 60 - state.cardioSeconds) / (20 * 60)) * 100;
+  const r = 60, circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  const isZero = state.cardioSeconds === 0;
+  const isMax = state.cardioSeconds === 20 * 60;
+
+  const startBtn = !state.cardioRunning && isMax ? `<button class="timer-btn" style="background:#4A90D9" onclick="cardioStart()">Start</button>` : '';
+  const pauseBtn = state.cardioRunning ? `<button class="timer-btn" style="background:#555" onclick="cardioPause()">Pause</button>` : '';
+  const resumeBtn = !state.cardioRunning && !isMax && !isZero ? `<button class="timer-btn" style="background:#4A90D9" onclick="cardioStart()">Resume</button>` : '';
+  const skipBtn = `<button class="timer-btn" style="background:#333" onclick="setSection('lifts')">${isZero ? 'Continue' : 'Skip'}</button>`;
+
+  return `
+    <div class="card">
+      <div class="timer-wrap">
+        <div class="timer-label">Assault Bike · 20 min</div>
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="${r}" fill="none" stroke="#1e1e1e" stroke-width="10"/>
+          <circle cx="80" cy="80" r="${r}" fill="none" stroke="#4A90D9" stroke-width="10"
+            stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
+            stroke-linecap="round" transform="rotate(-90 80 80)"
+            style="transition:stroke-dashoffset 0.9s linear"/>
+          <text x="80" y="75" text-anchor="middle" fill="#f0f0f0" font-size="28" font-weight="700" font-family="-apple-system,sans-serif">
+            ${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}
+          </text>
+          <text x="80" y="97" text-anchor="middle" fill="#666" font-size="12" font-family="-apple-system,sans-serif">remaining</text>
+        </svg>
+        <div class="timer-btns">${startBtn}${pauseBtn}${resumeBtn}${skipBtn}</div>
+      </div>
+    </div>`;
+}
+
+// ── LIFTS ─────────────────────────────────────────────────────────────────────
+function renderLifts(day) {
+  const cards = day.exercises.map((ex, ei) => {
+    const setBtns = Array.from({length: ex.sets}, (_, si) => {
+      const key = `lift-${ei}-${si}`;
+      const checked = !!state.checks[key];
+      return `<button class="set-btn ${checked ? 'checked' : ''}"
+        style="border-color:${checked ? day.color : '#333'};background:${checked ? day.color : 'transparent'}"
+        onclick="toggleCheck('${key}')">${checked ? '✓' : 'S'+(si+1)}</button>`;
+    }).join('');
+    return `
+      <div class="card">
+        <div class="exercise-header">
+          <div class="exercise-name">${ex.name}</div>
+          <div class="exercise-reps">${ex.reps}</div>
+        </div>
+        <div class="sets-row">${setBtns}</div>
+      </div>`;
+  }).join('');
+
+  return `${cards}<button class="btn-primary" style="background:${day.color}" onclick="setSection('abs')">Lifts Done →</button>`;
+}
+
+// ── ABS ───────────────────────────────────────────────────────────────────────
+function renderAbs(day) {
+  const cards = day.abs.map((ex, ei) => {
+    const setBtns = Array.from({length: ex.sets}, (_, si) => {
+      const key = `abs-${ei}-${si}`;
+      const checked = !!state.checks[key];
+      return `<button class="set-btn ${checked ? 'checked' : ''}"
+        style="border-color:${checked ? day.color : '#333'};background:${checked ? day.color : 'transparent'}"
+        onclick="toggleCheck('${key}')">${checked ? '✓' : 'S'+(si+1)}</button>`;
+    }).join('');
+    return `
+      <div class="card">
+        <div class="exercise-header">
+          <div class="exercise-name">${ex.name}</div>
+          <div class="exercise-reps">${ex.reps}</div>
+        </div>
+        <div class="sets-row">${setBtns}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="section-eyebrow">Core Circuit</div>
+    ${cards}
+    <button class="btn-primary" style="background:${day.color}" onclick="setSection('stretch')">Abs Done →</button>`;
+}
+
+// ── STRETCH ───────────────────────────────────────────────────────────────────
+function renderStretch(day) {
+  const idx = state.stretchIdx;
+  const seg = STRETCH_SEGMENTS[idx];
+  const total = STRETCH_SEGMENTS.length;
+  const pct = ((60 - state.stretchSeconds) / 60) * 100;
+  const r = 38, circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  const isZero = state.stretchSeconds === 0;
+  const isMax = state.stretchSeconds === 60;
+  const isLast = idx === total - 1;
+
+  const startBtn = !state.stretchRunning && isMax ? `<button class="timer-btn" style="background:${day.color}" onclick="stretchStart()">Start</button>` : '';
+  const pauseBtn = state.stretchRunning ? `<button class="timer-btn" style="background:#555" onclick="stretchPause()">Pause</button>` : '';
+  const resumeBtn = !state.stretchRunning && !isMax && !isZero ? `<button class="timer-btn" style="background:${day.color}" onclick="stretchStart()">Resume</button>` : '';
+  const nextLabel = isLast ? 'Finish' : 'Next';
+  const nextAction = isLast ? 'completeWorkout()' : 'nextStretch()';
+  const skipBtn = `<button class="timer-btn" style="background:#333" onclick="${nextAction}">${isZero ? nextLabel : 'Skip'}</button>`;
+
+  const sideBadge = seg.side
+    ? `<div class="side-badge" style="background:${day.color}22;color:${day.color}">${seg.side}</div>` : '';
+
+  // Build progress bars — group bilateral stretches visually
+  const bars = STRETCH_SEGMENTS.map((_, i) =>
+    `<div class="stretch-bar" style="background:${i <= idx ? day.color : '#2a2a2a'}"></div>`).join('');
+
+  return `
+    <div class="stretch-counter">Stretch ${idx + 1} of ${total}</div>
+    <div class="card">
+      <div class="timer-wrap">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem">
+          <div class="stretch-name">${seg.name}</div>
+          ${sideBadge}
+        </div>
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="${r}" fill="none" stroke="#2a2a2a" stroke-width="8"/>
+          <circle cx="55" cy="55" r="${r}" fill="none" stroke="${day.color}" stroke-width="8"
+            stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
+            stroke-linecap="round" transform="rotate(-90 55 55)"
+            style="transition:stroke-dashoffset 0.9s linear"/>
+          <text x="55" y="61" text-anchor="middle" fill="#f0f0f0" font-size="22" font-weight="700" font-family="-apple-system,sans-serif">
+            ${state.stretchSeconds}
+          </text>
+        </svg>
+        <div class="timer-btns">${startBtn}${pauseBtn}${resumeBtn}${skipBtn}</div>
+      </div>
+    </div>
+    <div class="stretch-bars">${bars}</div>`;
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────────
+function startDay(id) {
+  clearTimers();
+  state.activeDay = DAYS.find(d => d.id === id);
+  state.section = "warmup";
+  state.checks = {};
+  state.stretchIdx = 0;
+  state.cardioSeconds = 20 * 60;
+  state.cardioRunning = false;
+  state.stretchSeconds = 60;
+  state.stretchRunning = false;
+  state.view = "workout";
+  render();
+}
+
+function goHome() {
+  clearTimers();
+  state.view = "home";
+  state.cardioRunning = false;
+  state.stretchRunning = false;
+  render();
+}
+
+function goHistory() { state.view = "history"; render(); }
+
+function setSection(s) {
+  if (state.cardioRunning) { clearInterval(cardioInterval); state.cardioRunning = false; }
+  if (state.stretchRunning) { clearInterval(stretchInterval); state.stretchRunning = false; }
+  state.section = s;
+  render();
+}
+
+function toggleCheck(key) {
+  state.checks[key] = !state.checks[key];
+  render();
+}
+
+function cardioStart() {
+  if (state.cardioSeconds === 0) return;
+  state.cardioRunning = true;
+  render();
+  cardioInterval = setInterval(() => {
+    state.cardioSeconds--;
+    if (state.cardioSeconds <= 0) {
+      state.cardioSeconds = 0;
+      state.cardioRunning = false;
+      clearInterval(cardioInterval);
+    }
+    if (state.section === 'cardio') render();
+  }, 1000);
+}
+
+function cardioPause() {
+  clearInterval(cardioInterval);
+  state.cardioRunning = false;
+  render();
+}
+
+function stretchStart() {
+  if (state.stretchSeconds === 0) return;
+  state.stretchRunning = true;
+  render();
+  stretchInterval = setInterval(() => {
+    state.stretchSeconds--;
+    if (state.stretchSeconds <= 0) {
+      state.stretchSeconds = 0;
+      state.stretchRunning = false;
+      clearInterval(stretchInterval);
+      // Auto-advance after brief pause
+      setTimeout(() => {
+        if (state.section === 'stretch') {
+          const isLast = state.stretchIdx === STRETCH_SEGMENTS.length - 1;
+          if (isLast) completeWorkout();
+          else nextStretch();
+        }
+      }, 800);
+    }
+    if (state.section === 'stretch') render();
+  }, 1000);
+}
+
+function stretchPause() {
+  clearInterval(stretchInterval);
+  state.stretchRunning = false;
+  render();
+}
+
+function nextStretch() {
+  clearInterval(stretchInterval);
+  state.stretchRunning = false;
+  state.stretchIdx++;
+  state.stretchSeconds = 60;
+  render();
+}
+
+function completeWorkout() {
+  clearTimers();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  state.progress[state.activeDay.id] = dateStr;
+  saveProgress();
+  state.history = [{ label: state.activeDay.label, focus: state.activeDay.focus, date: dateStr }, ...state.history];
+  saveHistory();
+  state.view = "done";
+  render();
+}
+
+function clearTimers() {
+  clearInterval(cardioInterval);
+  clearInterval(stretchInterval);
+}
+
+render();
+</script>
+</body>
+</html>
